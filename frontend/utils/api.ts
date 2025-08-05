@@ -375,6 +375,21 @@ class ApiClient {
     }
   }
 
+  async getSalesOverview(): Promise<ApiResponse<any>> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/sales/overview`, {
+        headers: this.getAuthHeaders(),
+      });
+      return this.handleResponse(response);
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Failed to fetch sales overview',
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
   async getSalesTrends(): Promise<ApiResponse<any>> {
     try {
       const response = await fetch(`${ML_API_BASE_URL}/api/analytics/sales-trends`);

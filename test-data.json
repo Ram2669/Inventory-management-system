@@ -1,0 +1,161 @@
+{
+  "weekStart": "2025-07-28",
+  "weekEnd": "2025-08-03",
+  "sales": [
+    {
+      "id": "test-1",
+      "saleNumber": "SALE-TEST-001",
+      "date": "2025-07-30",
+      "time": "14:30:00",
+      "salesPerson": {
+        "name": "Rajesh Kumar",
+        "email": "rajesh@srilakshmienterprises.com"
+      },
+      "customer": {
+        "name": "Green Valley Farm",
+        "email": "farmer@greenvalley.com",
+        "phone": "+91-98765-43210"
+      },
+      "items": [
+        {
+          "productName": "Urea 46% Nitrogen Fertilizer",
+          "sku": "FERT-003",
+          "category": "Fertilizers",
+          "quantity": 4,
+          "unitPrice": 28.50,
+          "total": 114.00,
+          "discount": 0
+        },
+        {
+          "productName": "DAP (Diammonium Phosphate)",
+          "sku": "FERT-004",
+          "category": "Fertilizers",
+          "quantity": 2,
+          "unitPrice": 35.75,
+          "total": 71.50,
+          "discount": 0
+        }
+      ],
+      "totalAmount": 185.50,
+      "discount": 5.50,
+      "tax": 16.70,
+      "finalAmount": 196.70,
+      "paymentMethod": "CASH",
+      "notes": "Bulk purchase for spring season planting"
+    },
+    {
+      "id": "test-2",
+      "saleNumber": "SALE-TEST-002",
+      "date": "2025-07-30",
+      "time": "15:45:00",
+      "salesPerson": {
+        "name": "Rajesh Kumar",
+        "email": "rajesh@srilakshmienterprises.com"
+      },
+      "customer": {
+        "name": "Organic Harvest Co.",
+        "email": "organic@harvest.com",
+        "phone": "+91-98765-43211"
+      },
+      "items": [
+        {
+          "productName": "BioKill Neem Oil Organic Pesticide",
+          "sku": "PEST-001",
+          "category": "Pesticides",
+          "quantity": 2,
+          "unitPrice": 28.50,
+          "total": 57.00,
+          "discount": 0
+        },
+        {
+          "productName": "NPK 20-20-20 Water Soluble Fertilizer",
+          "sku": "FERT-001",
+          "category": "Fertilizers",
+          "quantity": 3,
+          "unitPrice": 22.50,
+          "total": 67.50,
+          "discount": 0
+        }
+      ],
+      "totalAmount": 124.50,
+      "discount": 6.23,
+      "tax": 11.83,
+      "finalAmount": 130.10,
+      "paymentMethod": "CARD",
+      "notes": "Organic farming supplies for certified organic farm"
+    },
+    {
+      "id": "test-3",
+      "saleNumber": "SALE-TEST-003",
+      "date": "2025-07-31",
+      "time": "10:15:00",
+      "salesPerson": {
+        "name": "Priya Sharma",
+        "email": "priya@srilakshmienterprises.com"
+      },
+      "customer": {
+        "name": "Big Crop Enterprises",
+        "email": "procurement@bigcrop.com",
+        "phone": "+91-98765-43212"
+      },
+      "items": [
+        {
+          "productName": "Glyphosate 41% SL Herbicide",
+          "sku": "HERB-001",
+          "category": "Herbicides",
+          "quantity": 5,
+          "unitPrice": 48.50,
+          "total": 242.50,
+          "discount": 12.13
+        },
+        {
+          "productName": "Mancozeb 75% WP Fungicide",
+          "sku": "FUNG-001",
+          "category": "Fungicides",
+          "quantity": 3,
+          "unitPrice": 33.25,
+          "total": 99.75,
+          "discount": 0
+        }
+      ],
+      "totalAmount": 342.25,
+      "discount": 12.13,
+      "tax": 29.71,
+      "finalAmount": 359.83,
+      "paymentMethod": "BANK_TRANSFER",
+      "notes": "Large commercial farm order - quarterly purchase"
+    },
+    {
+      "id": "test-4",
+      "saleNumber": "SALE-TEST-004",
+      "date": "2025-08-01",
+      "time": "16:20:00",
+      "salesPerson": {
+        "name": "Priya Sharma",
+        "email": "priya@srilakshmienterprises.com"
+      },
+      "customer": {
+        "name": "Small Farmer Cooperative",
+        "email": "coop@smallfarmers.org",
+        "phone": "+91-98765-43213"
+      },
+      "items": [
+        {
+          "productName": "Potash (Muriate of Potash)",
+          "sku": "FERT-005",
+          "category": "Fertilizers",
+          "quantity": 1,
+          "unitPrice": 32.25,
+          "total": 32.25,
+          "discount": 0
+        }
+      ],
+      "totalAmount": 32.25,
+      "discount": 0,
+      "tax": 2.90,
+      "finalAmount": 35.15,
+      "paymentMethod": "CASH",
+      "notes": "Small farmer support program"
+    }
+  ]
+}

@@ -180,10 +180,13 @@ export default function Analytics() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-300">Loading analytics...</p>
+      <div className="min-h-screen flex items-center justify-center agriculture-gradient">
+        <div className="agriculture-card p-8 rounded-2xl shadow-lg text-center">
+          <div className="w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+          </div>
+          <h3 className="text-lg font-semibold text-primary-800 mb-2">SRI LAKSHMI ENTERPRISES</h3>
+          <p className="text-agriculture-soil-600">Loading business analytics...</p>
         </div>
       </div>
     );
@@ -192,17 +195,23 @@ export default function Analytics() {
   return (
     <>
       <Head>
-        <title>Analytics - Inventory Management</title>
-        <meta name="description" content="Inventory analytics and insights" />
+        <title>SRI LAKSHMI ENTERPRISES - Business Analytics</title>
+        <meta name="description" content="Sri Lakshmi Enterprises - Agricultural Business Intelligence" />
       </Head>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen agriculture-gradient">
         {/* Navigation */}
-        <nav className="bg-white dark:bg-gray-800 shadow-sm">
+        <nav className="agriculture-card shadow-lg border-b-2 border-primary-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16">
               <div className="flex items-center space-x-8">
-                <Link href="/dashboard" className="text-xl font-semibold text-gray-900 dark:text-white hover:text-blue-600">
-                  Inventory Management
+                <Link href="/dashboard" className="flex items-center space-x-3 text-xl font-display font-bold text-primary-800 hover:text-primary-600 transition-colors">
+                  <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center">
+                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+                      <path d="M20 13H4a2 2 0 00-2 2v4a2 2 0 002 2h16a2 2 0 002-2v-4a2 2 0 00-2-2zM2 3a1 1 0 011-1h1a1 1 0 011 1v1a1 1 0 001 1h1a1 1 0 011-1V3a1 1 0 011-1h1a1 1 0 011 1v1a1 1 0 001 1h1a1 1 0 011-1V3a1 1 0 011-1h1a1 1 0 011 1v1a1 1 0 001 1h1a1 1 0 011-1V3a1 1 0 011-1h1a1 1 0 011 1v1a1 1 0 001 1h1a1 1 0 010 2H3a1 1 0 01-1-1V3z"/>
+                    </svg>
+                  </div>
+                  <span>SRI LAKSHMI ENTERPRISES</span>
                 </Link>
                 <div className="hidden md:flex space-x-4">
                   <Link href="/dashboard" className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white px-3 py-2 rounded-md">

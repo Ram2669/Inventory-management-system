@@ -201,17 +201,22 @@ export default function Predictions() {
   return (
     <>
       <Head>
-        <title>AI Predictions - Inventory Management</title>
-        <meta name="description" content="AI-powered inventory predictions and insights" />
+        <title>SRI LAKSHMI ENTERPRISES - AI Predictions</title>
+        <meta name="description" content="Sri Lakshmi Enterprises - AI-powered agricultural insights" />
       </Head>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen agriculture-gradient">
         {/* Navigation */}
-        <nav className="bg-white dark:bg-gray-800 shadow-sm">
+        <nav className="agriculture-card shadow-lg border-b-2 border-primary-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16">
               <div className="flex items-center space-x-8">
-                <Link href="/dashboard" className="text-xl font-semibold text-gray-900 dark:text-white hover:text-blue-600">
-                  Inventory Management
+                <Link href="/dashboard" className="flex items-center space-x-3 text-xl font-display font-bold text-primary-800 hover:text-primary-600 transition-colors">
+                  <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center">
+                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2M12 21C7.03 21 3 16.97 3 12S7.03 3 12 3 21 7.03 21 12 16.97 21 12 21M12 19C15.86 19 19 15.86 19 12S15.86 5 12 5 5 8.14 5 12 8.14 19 12 19Z"/>
+                    </svg>
+                  </div>
+                  <span>SRI LAKSHMI ENTERPRISES</span>
                 </Link>
                 <div className="hidden md:flex space-x-4">
                   <Link href="/dashboard" className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white px-3 py-2 rounded-md">

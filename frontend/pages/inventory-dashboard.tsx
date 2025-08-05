@@ -157,7 +157,7 @@ export default function InventoryDashboard() {
     } else if (quantity <= minLevel) {
       return { status: 'Low Stock', color: 'bg-yellow-100 text-yellow-800' };
     } else {
-      return { status: 'In Stock', color: 'bg-green-100 text-green-800' };
+      return { status: 'In Stock', color: 'bg-agriculture-crop-100 text-agriculture-crop-800' };
     }
   };
 
@@ -185,38 +185,55 @@ export default function InventoryDashboard() {
   return (
     <>
       <Head>
-        <title>Inventory Management - SuperMart</title>
+        <title>SRI LAKSHMI ENTERPRISES - Inventory Management</title>
       </Head>
 
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen agriculture-gradient">
         {/* Header */}
-        <header className="bg-white shadow">
+        <header className="agriculture-card shadow-lg border-b-2 border-agriculture-crop-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center py-6">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Inventory Dashboard</h1>
-                <p className="text-gray-600">Welcome back, {user?.firstName}</p>
+              <div className="flex items-center space-x-4">
+                {/* Agriculture-themed logo */}
+                <div className="w-12 h-12 bg-gradient-to-br from-agriculture-crop-500 to-agriculture-crop-600 rounded-full flex items-center justify-center shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-display font-bold text-agriculture-crop-800">SRI LAKSHMI ENTERPRISES</h1>
+                  <p className="text-agriculture-crop-600 font-semibold text-sm tracking-wide">INVENTORY MANAGEMENT</p>
+                  <p className="text-agriculture-soil-600 font-medium">Welcome back, {user?.firstName} 🌾</p>
+                </div>
               </div>
               <div className="flex items-center space-x-4">
-                <span className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
-                  {user?.role}
-                </span>
+                <div className="px-4 py-2 bg-gradient-to-r from-agriculture-crop-100 to-agriculture-crop-200 text-agriculture-crop-800 rounded-full text-sm font-semibold border-2 border-agriculture-crop-300 shadow-sm">
+                  <span className="flex items-center">
+                    <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    {user?.role}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowAddForm(true)}
-                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium"
+                  className="agriculture-button inline-flex items-center px-6 py-3 text-white text-sm font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 hover:transform hover:-translate-y-0.5"
                 >
+                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd"/>
+                  </svg>
                   Add Stock Item
                 </button>
                 <button
                   type="button"
                   onClick={() => router.push('/dashboard')}
-                  className="inline-flex items-center px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition-colors shadow-sm"
+                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-agriculture-soil-500 to-agriculture-soil-600 hover:from-agriculture-soil-600 hover:to-agriculture-soil-700 text-white text-sm font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 hover:transform hover:-translate-y-0.5"
                 >
-                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
+                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
                   </svg>
-                  Dashboard
+                  Main Dashboard
                 </button>
                 <button
                   type="button"
@@ -256,15 +273,15 @@ export default function InventoryDashboard() {
             </div>
 
             {/* In Stock */}
-            <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+            <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-agriculture-crop-500">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-3xl font-bold text-green-600">{products.filter(p => p.quantity > p.minStockLevel).length}</div>
-                  <p className="text-sm font-medium text-gray-600 mt-1">Well Stocked</p>
-                  <p className="text-xs text-gray-500">Above minimum levels</p>
+                  <div className="text-3xl font-bold text-agriculture-crop-600">{products.filter(p => p.quantity > p.minStockLevel).length}</div>
+                  <p className="text-sm font-medium text-agriculture-crop-700 mt-1">Well Stocked</p>
+                  <p className="text-xs text-agriculture-crop-600">Above minimum levels</p>
                 </div>
-                <div className="bg-green-100 p-3 rounded-full">
-                  <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="bg-agriculture-crop-100 p-3 rounded-full">
+                  <svg className="w-6 h-6 text-agriculture-crop-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
@@ -412,7 +429,7 @@ export default function InventoryDashboard() {
                           {product.category.name}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          ₹{Number(product.unitPrice).toFixed(2)}
+                          Rs.{Number(product.unitPrice).toFixed(2)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center space-x-2">
@@ -437,7 +454,7 @@ export default function InventoryDashboard() {
                             <button
                               type="button"
                               onClick={() => updateStock(product.id, product.quantity + 10)}
-                              className="inline-flex items-center px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full hover:bg-green-200 transition-colors"
+                              className="inline-flex items-center px-3 py-1 bg-agriculture-crop-100 text-agriculture-crop-700 text-xs font-medium rounded-full hover:bg-agriculture-crop-200 transition-colors"
                               title="Add 10 units to stock"
                             >
                               <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -511,7 +528,7 @@ export default function InventoryDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Unit Price (₹)</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Unit Price (Rs.)</label>
                     <input
                       type="number"
                       step="0.01"

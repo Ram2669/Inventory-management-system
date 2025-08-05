@@ -220,6 +220,293 @@ class AgriculturalReportGenerator:
         # Build PDF
         doc.build(story)
         return output_path
+
+    def generate_weekly_sales_report(self, report_data: Dict, output_path: str) -> str:
+        """Generate comprehensive weekly sales report organized by sales person and date"""
+        doc = SimpleDocTemplate(
+            output_path,
+            pagesize=A4,
+            topMargin=0.75*inch,
+            bottomMargin=0.75*inch,
+            leftMargin=0.75*inch,
+            rightMargin=0.75*inch
+        )
+        story = []
+
+        # Company Header
+        company_style = ParagraphStyle(
+            'CompanyHeader',
+            parent=self.styles['Normal'],
+            fontSize=24,
+            textColor=colors.Color(0.133, 0.773, 0.369),  # Primary green
+            alignment=1,  # Center
+            fontName='Helvetica-Bold',
+            spaceAfter=6
+        )
+
+        subtitle_style = ParagraphStyle(
+            'CompanySubtitle',
+            parent=self.styles['Normal'],
+            fontSize=14,
+            textColor=colors.Color(0.133, 0.773, 0.369),
+            alignment=1,  # Center
+            fontName='Helvetica-Bold',
+            spaceAfter=20
+        )
+
+        # Company branding
+        story.append(Paragraph("SRI LAKSHMI ENTERPRISES", company_style))
+        story.append(Paragraph("AGRICULTURAL SUPPLY MANAGEMENT", subtitle_style))
+        story.append(Spacer(1, 12))
+
+        # Report title
+        title_style = ParagraphStyle(
+            'ReportTitle',
+            parent=self.styles['Normal'],
+            fontSize=18,
+            textColor=colors.Color(0.2, 0.2, 0.2),
+            alignment=1,  # Center
+            fontName='Helvetica-Bold',
+            spaceAfter=20
+        )
+
+        week_range = f"{report_data['weekStart']} to {report_data['weekEnd']}"
+        story.append(Paragraph(f"Weekly Sales Report<br/>{week_range}", title_style))
+        story.append(Spacer(1, 20))
+
+        # Report metadata
+        report_date = datetime.now().strftime("%B %d, %Y at %I:%M %p")
+        metadata_style = ParagraphStyle(
+            'Metadata',
+            parent=self.styles['Normal'],
+            fontSize=10,
+            textColor=colors.Color(0.4, 0.4, 0.4),
+            alignment=1,  # Center
+            spaceAfter=30
+        )
+        story.append(Paragraph(f"Generated on: {report_date}", metadata_style))
+
+        # Executive Summary
+        sales = report_data['sales']
+        if not sales:
+            story.append(Paragraph("No sales data available for this period.", self.styles['Normal']))
+            doc.build(story)
+            return output_path
+
+        # Calculate summary statistics
+        total_sales = len(sales)
+        total_revenue = sum(sale['finalAmount'] for sale in sales)
+        total_items_sold = sum(len(sale['items']) for sale in sales)
+        unique_customers = len(set(sale['customer']['name'] if sale['customer'] else 'Walk-in Customer' for sale in sales))
+
+        # Group by sales person
+        sales_by_person = {}
+        for sale in sales:
+            person_name = sale['salesPerson']['name']
+            if person_name not in sales_by_person:
+                sales_by_person[person_name] = []
+            sales_by_person[person_name].append(sale)
+
+        # Summary section
+        summary_style = ParagraphStyle(
+            'SummaryHeading',
+            parent=self.styles['Normal'],
+            fontSize=14,
+            textColor=colors.Color(0.133, 0.773, 0.369),
+            fontName='Helvetica-Bold',
+            spaceAfter=12
+        )
+
+        story.append(Paragraph("Executive Summary", summary_style))
+
+        summary_data = [
+            ['Metric', 'Value'],
+            ['Total Sales Transactions', f'{total_sales:,}'],
+            ['Total Revenue', f'Rs.{total_revenue:,.2f}'],
+            ['Total Items Sold', f'{total_items_sold:,}'],
+            ['Unique Customers', f'{unique_customers:,}'],
+            ['Sales Representatives', f'{len(sales_by_person):,}'],
+            ['Average Sale Value', f'Rs.{total_revenue/total_sales if total_sales > 0 else 0:,.2f}'],
+        ]
+
+        summary_table = Table(summary_data, colWidths=[3.5*inch, 2.5*inch])
+        summary_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.133, 0.773, 0.369)),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 15),
+            ('TOPPADDING', (0, 0), (-1, 0), 8),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.Color(0.95, 0.98, 0.96)),
+            ('GRID', (0, 0), (-1, -1), 1, colors.Color(0.8, 0.8, 0.8)),
+            ('FONTSIZE', (0, 1), (-1, -1), 11),
+            ('TOPPADDING', (0, 1), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.Color(0.95, 0.98, 0.96), colors.white]),
+        ]))
+
+        story.append(summary_table)
+        story.append(Spacer(1, 30))
+
+        # Sales by Person sections
+        person_heading_style = ParagraphStyle(
+            'PersonHeading',
+            parent=self.styles['Normal'],
+            fontSize=16,
+            textColor=colors.Color(0.133, 0.773, 0.369),
+            fontName='Helvetica-Bold',
+            spaceAfter=18,
+            spaceBefore=25,
+            leading=20
+        )
+
+        date_heading_style = ParagraphStyle(
+            'DateHeading',
+            parent=self.styles['Normal'],
+            fontSize=12,
+            textColor=colors.Color(0.2, 0.2, 0.2),
+            fontName='Helvetica-Bold',
+            spaceAfter=12,
+            spaceBefore=18,
+            leading=15
+        )
+
+        for person_name, person_sales in sales_by_person.items():
+            # Person header
+            person_total = sum(sale['finalAmount'] for sale in person_sales)
+            person_count = len(person_sales)
+
+            story.append(Paragraph(
+                f"Sales Representative: {person_name}",
+                person_heading_style
+            ))
+
+            # Person summary
+            person_summary_style = ParagraphStyle(
+                'PersonSummary',
+                parent=self.styles['Normal'],
+                fontSize=11,
+                textColor=colors.Color(0.3, 0.3, 0.3),
+                fontName='Helvetica',
+                spaceAfter=18,
+                leading=14
+            )
+            person_summary = f"Total Sales: {person_count} | Total Revenue: Rs.{person_total:,.2f}"
+            story.append(Paragraph(person_summary, person_summary_style))
+
+            # Group person's sales by date
+            sales_by_date = {}
+            for sale in person_sales:
+                sale_date = sale['date']
+                if sale_date not in sales_by_date:
+                    sales_by_date[sale_date] = []
+                sales_by_date[sale_date].append(sale)
+
+            # Sort dates
+            sorted_dates = sorted(sales_by_date.keys())
+
+            for date in sorted_dates:
+                date_sales = sales_by_date[date]
+                date_total = sum(sale['finalAmount'] for sale in date_sales)
+
+                # Date header
+                formatted_date = datetime.strptime(date, '%Y-%m-%d').strftime('%A, %B %d, %Y')
+                story.append(Paragraph(
+                    f"{formatted_date} - {len(date_sales)} sales (Rs.{date_total:,.2f})",
+                    date_heading_style
+                ))
+
+                # Sales table for this date
+                sales_data = [['Sale #', 'Time', 'Customer', 'Items', 'Payment', 'Amount']]
+
+                for sale in date_sales:
+                    customer_name = sale['customer']['name'] if sale['customer'] else 'Walk-in Customer'
+                    items_summary = f"{len(sale['items'])} items"
+
+                    # Truncate long customer names
+                    if len(customer_name) > 20:
+                        customer_name = customer_name[:17] + "..."
+
+                    sales_data.append([
+                        sale['saleNumber'][-8:],  # Last 8 chars of sale number
+                        sale['time'][:5],  # HH:MM format
+                        customer_name,
+                        items_summary,
+                        sale['paymentMethod'],
+                        f"Rs.{sale['finalAmount']:,.2f}"
+                    ])
+
+                sales_table = Table(sales_data, colWidths=[1.1*inch, 0.7*inch, 1.6*inch, 0.8*inch, 0.9*inch, 1.1*inch])
+                sales_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.2, 0.2, 0.2)),
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                    ('FONTSIZE', (0, 0), (-1, 0), 10),
+                    ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+                    ('TOPPADDING', (0, 0), (-1, 0), 6),
+                    ('BACKGROUND', (0, 1), (-1, -1), colors.Color(0.98, 0.99, 0.98)),
+                    ('GRID', (0, 0), (-1, -1), 0.5, colors.Color(0.7, 0.7, 0.7)),
+                    ('FONTSIZE', (0, 1), (-1, -1), 9),
+                    ('TOPPADDING', (0, 1), (-1, -1), 6),
+                    ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
+                    ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.Color(0.98, 0.99, 0.98)]),
+                ]))
+
+                story.append(sales_table)
+                story.append(Spacer(1, 18))
+
+                # Detailed items for each sale
+                for sale in date_sales:
+                    if sale['items']:
+                        item_header_style = ParagraphStyle(
+                            'ItemHeader',
+                            parent=self.styles['Normal'],
+                            fontSize=10,
+                            fontName='Helvetica-Bold',
+                            textColor=colors.Color(0.3, 0.3, 0.3),
+                            spaceAfter=8,
+                            spaceBefore=5,
+                            leading=12
+                        )
+                        story.append(Paragraph(f"Sale {sale['saleNumber'][-8:]} - Item Details:", item_header_style))
+
+                        items_data = [['Product', 'SKU', 'Category', 'Qty', 'Unit Price', 'Total']]
+                        for item in sale['items']:
+                            items_data.append([
+                                item['productName'][:22] + "..." if len(item['productName']) > 22 else item['productName'],
+                                item['sku'],
+                                item['category'][:12] + "..." if len(item['category']) > 12 else item['category'],
+                                str(item['quantity']),
+                                f"Rs.{item['unitPrice']:,.2f}",
+                                f"Rs.{item['total']:,.2f}"
+                            ])
+
+                        items_table = Table(items_data, colWidths=[2.2*inch, 0.9*inch, 1*inch, 0.5*inch, 0.9*inch, 0.9*inch])
+                        items_table.setStyle(TableStyle([
+                            ('BACKGROUND', (0, 0), (-1, 0), colors.Color(0.85, 0.85, 0.85)),
+                            ('TEXTCOLOR', (0, 0), (-1, 0), colors.Color(0.2, 0.2, 0.2)),
+                            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                            ('FONTSIZE', (0, 0), (-1, 0), 9),
+                            ('FONTSIZE', (0, 1), (-1, -1), 8),
+                            ('TOPPADDING', (0, 0), (-1, -1), 5),
+                            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+                            ('GRID', (0, 0), (-1, -1), 0.5, colors.Color(0.8, 0.8, 0.8)),
+                            ('BACKGROUND', (0, 1), (-1, -1), colors.Color(0.95, 0.95, 0.95)),
+                        ]))
+
+                        story.append(items_table)
+                        story.append(Spacer(1, 15))
+
+            # Add page break between sales persons (except for the last one)
+            if person_name != list(sales_by_person.keys())[-1]:
+                story.append(Spacer(1, 30))
+
+        # Build PDF
+        doc.build(story)
+        return output_path
     
     def _generate_inventory_recommendations(self, products: List[Dict]) -> List[str]:
         """Generate actionable inventory recommendations"""

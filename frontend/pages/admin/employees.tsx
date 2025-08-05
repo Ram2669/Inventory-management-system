@@ -110,10 +110,13 @@ export default function EmployeeManagement() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+      <div className="min-h-screen agriculture-gradient flex items-center justify-center">
+        <div className="agriculture-card p-8 rounded-2xl shadow-lg text-center">
+          <div className="w-20 h-20 bg-gradient-to-br from-agriculture-soil-500 to-agriculture-soil-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-white"></div>
+          </div>
+          <h3 className="text-xl font-semibold text-agriculture-soil-800 mb-2">SRI LAKSHMI ENTERPRISES</h3>
+          <p className="text-agriculture-soil-600">Loading employee information...</p>
         </div>
       </div>
     );
@@ -122,18 +125,24 @@ export default function EmployeeManagement() {
   return (
     <>
       <Head>
-        <title>Employee Management - SuperMart Admin</title>
+        <title>SRI LAKSHMI ENTERPRISES - Employee Management</title>
       </Head>
 
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-50">
+      <div className="min-h-screen agriculture-gradient">
         {/* Header */}
-        <div className="bg-white shadow-sm border-b">
+        <div className="agriculture-card shadow-lg border-b-2 border-agriculture-soil-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center py-4">
+            <div className="flex justify-between items-center py-6">
               <div className="flex items-center space-x-4">
-                <div className="text-2xl font-bold text-indigo-600">👥 Employee Management</div>
-                <div className="text-sm text-gray-500">
-                  Admin Panel - {user?.firstName} {user?.lastName}
+                <div className="w-12 h-12 bg-gradient-to-br from-agriculture-soil-500 to-agriculture-soil-600 rounded-full flex items-center justify-center shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-display font-bold text-agriculture-soil-800">SRI LAKSHMI ENTERPRISES</h1>
+                  <p className="text-agriculture-soil-600 font-semibold text-sm tracking-wide">EMPLOYEE MANAGEMENT</p>
+                  <p className="text-agriculture-soil-600 font-medium">Admin Panel - {user?.firstName} {user?.lastName} 👥</p>
                 </div>
               </div>
               <div className="flex items-center space-x-4">

@@ -18,7 +18,7 @@ interface Sale {
   paymentMethod: string;
   notes: string;
   createdAt: string;
-  user: {
+  salesPerson: {
     firstName: string;
     lastName: string;
   };
@@ -49,28 +49,44 @@ export default function AdminSales() {
 
   const checkAuth = async () => {
     try {
-      const response = await apiClient.get('/auth/me');
+      console.log('Checking authentication...');
+      const response = await apiClient.getCurrentUser();
+      console.log('Auth response:', response);
       if (response.success) {
         const userData = response.data;
+        console.log('User data:', userData);
         if (userData.role !== 'ADMIN') {
+          console.log('User is not admin, redirecting...');
           router.push('/dashboard');
           return;
         }
         setUser(userData);
+      } else {
+        console.error('Auth failed:', response);
+        router.push('/login');
       }
     } catch (error) {
+      console.error('Auth error:', error);
       router.push('/login');
     }
   };
 
   const fetchSales = async () => {
     try {
-      const response = await apiClient.get('/sales');
+      console.log('Fetching sales data...');
+      const response = await apiClient.getSales();
+      console.log('Sales API response:', response);
       if (response.success) {
-        setSales(response.data.sales || []);
+        const salesData = response.data.sales || [];
+        console.log('Setting sales data:', salesData.length, 'sales');
+        setSales(salesData);
+      } else {
+        console.error('Sales API response not successful:', response);
+        setSales([]);
       }
     } catch (error) {
       console.error('Error fetching sales:', error);
+      setSales([]);
     } finally {
       setLoading(false);
     }
@@ -78,8 +94,8 @@ export default function AdminSales() {
 
   const filteredSales = sales.filter(sale => {
     const matchesSearch = sale.saleNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         sale.user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         sale.user.lastName.toLowerCase().includes(searchTerm.toLowerCase());
+                         sale.salesPerson.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         sale.salesPerson.lastName.toLowerCase().includes(searchTerm.toLowerCase());
     
     if (dateFilter === 'all') return matchesSearch;
     
@@ -239,7 +255,7 @@ export default function AdminSales() {
                           {sale.saleNumber}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {sale.user.firstName} {sale.user.lastName}
+                          {sale.salesPerson.firstName} {sale.salesPerson.lastName}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           ₹{Number(sale.totalAmount).toFixed(2)}

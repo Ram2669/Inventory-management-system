@@ -253,6 +253,37 @@ async def generate_sample_prediction_report(background_tasks: BackgroundTasks):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Sample report generation failed: {str(e)}")
 
+@router.post("/weekly-sales-report")
+async def generate_weekly_sales_report(
+    background_tasks: BackgroundTasks,
+    report_data: Dict[str, Any]
+):
+    """
+    Generate comprehensive weekly sales report PDF organized by sales person and date
+    """
+    try:
+        # Create temporary file for PDF
+        temp_dir = tempfile.gettempdir()
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"weekly_sales_report_{timestamp}.pdf"
+        output_path = os.path.join(temp_dir, filename)
+
+        # Generate the report
+        report_path = report_generator.generate_weekly_sales_report(report_data, output_path)
+
+        # Schedule cleanup after response
+        background_tasks.add_task(cleanup_file, report_path)
+
+        return FileResponse(
+            path=report_path,
+            filename=filename,
+            media_type='application/pdf',
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Weekly sales report generation failed: {str(e)}")
+
 def cleanup_file(file_path: str):
     """Clean up temporary files after response"""
     try:

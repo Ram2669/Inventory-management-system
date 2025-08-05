@@ -304,4 +304,63 @@ router.post('/', authenticate, requireSalesOrAdmin, asyncHandler(async (req: Aut
   });
 }));
 
+/**
+ * @swagger
+ * /api/sales/overview:
+ *   get:
+ *     summary: Get sales overview statistics
+ *     tags: [Sales]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Sales overview retrieved successfully
+ */
+router.get('/overview', authenticate, requireSalesOrAdmin, asyncHandler(async (req: AuthenticatedRequest, res) => {
+  const user = req.user!;
+
+  let whereClause: any = {};
+
+  // Sales people can only see their own sales
+  if (user.role === UserRole.SALES) {
+    whereClause.salesPersonId = user.id;
+  }
+
+  // Get all sales for calculations
+  const sales = await prisma.sale.findMany({
+    where: whereClause,
+    include: {
+      saleItems: true,
+    },
+  });
+
+  // Calculate today's sales
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const todaysSales = sales.filter(sale => {
+    const saleDate = new Date(sale.createdAt);
+    return saleDate >= today && saleDate < tomorrow;
+  });
+
+  // Calculate statistics
+  const totalSales = sales.length;
+  const totalRevenue = sales.reduce((sum, sale) => sum + Number(sale.finalAmount), 0);
+  const averageOrder = totalSales > 0 ? totalRevenue / totalSales : 0;
+  const todaysSalesCount = todaysSales.length;
+
+  res.json({
+    success: true,
+    message: 'Sales overview retrieved successfully',
+    data: {
+      totalSales,
+      totalRevenue: totalRevenue.toFixed(2),
+      averageOrder: averageOrder.toFixed(2),
+      todaysSales: todaysSalesCount,
+    },
+  });
+}));
+
 export default router;

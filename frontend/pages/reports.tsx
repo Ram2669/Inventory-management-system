@@ -63,6 +63,7 @@ export default function Reports() {
   const [transactionLogs, setTransactionLogs] = useState<TransactionLog[]>([]);
   const [loadingFinancial, setLoadingFinancial] = useState(false);
   const [selectedTab, setSelectedTab] = useState<'overview' | 'transactions' | 'financial'>('overview');
+  const [generatingPDF, setGeneratingPDF] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -277,6 +278,68 @@ ${reportData.salesByDay.map(day =>
     }
   };
 
+  const generateWeeklySalesPDF = async () => {
+    if (user?.role !== 'ADMIN') return;
+
+    try {
+      setGeneratingPDF(true);
+
+      // Calculate current week start (Monday)
+      const today = new Date();
+      const dayOfWeek = today.getDay();
+      const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+      const weekStart = new Date(today);
+      weekStart.setDate(today.getDate() - daysToMonday);
+
+      const startDateStr = weekStart.toISOString().split('T')[0];
+
+      const response = await fetch('/api/reports/weekly-sales-pdf?' + new URLSearchParams({
+        startDate: startDateStr
+      }), {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      // Get the blob and create download
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+
+      // Extract filename from response headers or create default
+      const contentDisposition = response.headers.get('content-disposition');
+      let filename = `SRI_LAKSHMI_ENTERPRISES_Weekly_Sales_${startDateStr}.pdf`;
+
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+        if (filenameMatch) {
+          filename = filenameMatch[1];
+        }
+      }
+
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      // Show success message
+      alert('Weekly sales PDF report generated successfully!');
+
+    } catch (error) {
+      console.error('Error generating weekly sales PDF:', error);
+      alert('Failed to generate weekly sales PDF report. Please try again.');
+    } finally {
+      setGeneratingPDF(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -291,23 +354,32 @@ ${reportData.salesByDay.map(day =>
   return (
     <>
       <Head>
-        <title>Reports & Analytics - Inventory Management</title>
+        <title>SRI LAKSHMI ENTERPRISES - Business Reports</title>
       </Head>
 
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen agriculture-gradient">
         {/* Header */}
-        <header className="bg-white shadow">
+        <header className="agriculture-card shadow-lg border-b-2 border-primary-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center py-6">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Reports & Analytics</h1>
-                <p className="text-gray-600">Welcome back, {user?.firstName}</p>
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    <path d="M20 13H4a2 2 0 00-2 2v4a2 2 0 002 2h16a2 2 0 002-2v-4a2 2 0 00-2-2zM2 3a1 1 0 011-1h1a1 1 0 011 1v1a1 1 0 001 1h1a1 1 0 011-1V3a1 1 0 011-1h1a1 1 0 011 1v1a1 1 0 001 1h1a1 1 0 011-1V3a1 1 0 011-1h1a1 1 0 011 1v1a1 1 0 001 1h1a1 1 0 011-1V3a1 1 0 011-1h1a1 1 0 011 1v1a1 1 0 001 1h1a1 1 0 010 2H3a1 1 0 01-1-1V3z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-display font-bold text-primary-800">SRI LAKSHMI ENTERPRISES</h1>
+                  <p className="text-primary-600 font-semibold text-sm tracking-wide">BUSINESS REPORTS & ANALYTICS</p>
+                  <p className="text-agriculture-soil-600 font-medium">Welcome back, {user?.firstName} 📊</p>
+                </div>
               </div>
               <div className="flex items-center space-x-4">
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  user?.role === 'ADMIN' ? 'bg-purple-100 text-purple-800' :
-                  user?.role === 'SALES' ? 'bg-green-100 text-green-800' :
-                  'bg-blue-100 text-blue-800'
+                  user?.role === 'ADMIN' ? 'bg-primary-100 text-primary-800' :
+                  user?.role === 'SALES' ? 'bg-agriculture-harvest-100 text-agriculture-harvest-800' :
+                  'bg-agriculture-crop-100 text-agriculture-crop-800'
                 }`}>
                   {user?.role}
                 </span>
@@ -394,18 +466,39 @@ ${reportData.salesByDay.map(day =>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={exportReport}
-                  disabled={!reportData}
-                  className="group relative inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white text-sm font-medium rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-white/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  <svg className="w-4 h-4 mr-2 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <span className="relative">Export Report</span>
-                </button>
+                <div className="flex space-x-4">
+                  <button
+                    type="button"
+                    onClick={exportReport}
+                    disabled={!reportData}
+                    className="group relative inline-flex items-center px-6 py-3 bg-gradient-to-r from-primary-600 to-agriculture-crop-600 text-white text-sm font-medium rounded-xl hover:from-primary-700 hover:to-agriculture-crop-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-white/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <svg className="w-4 h-4 mr-2 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span className="relative">Export CSV Report</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={generateWeeklySalesPDF}
+                    disabled={generatingPDF}
+                    className="group relative inline-flex items-center px-6 py-3 bg-gradient-to-r from-agriculture-harvest-600 to-warning-600 text-white text-sm font-medium rounded-xl hover:from-agriculture-harvest-700 hover:to-warning-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-white/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    {generatingPDF ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    ) : (
+                      <svg className="w-4 h-4 mr-2 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    )}
+                    <span className="relative">
+                      {generatingPDF ? 'Generating PDF...' : 'Weekly Sales PDF'}
+                    </span>
+                  </button>
+                </div>
               </div>
 
               <div className="mt-8 flex flex-col lg:flex-row lg:items-center space-y-6 lg:space-y-0 lg:space-x-8">
@@ -505,17 +598,17 @@ ${reportData.salesByDay.map(day =>
                   <div className="relative backdrop-blur-xl bg-white/90 rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1">
                     <div className="flex items-center justify-between">
                       <div className="space-y-2">
-                        <div className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-                          ₹{reportData.totalRevenue.toFixed(2)}
+                        <div className="text-4xl font-bold bg-gradient-to-r from-primary-600 to-agriculture-crop-600 bg-clip-text text-transparent">
+                          Rs.{reportData.totalRevenue.toFixed(2)}
                         </div>
-                        <p className="text-sm font-semibold text-gray-700">Total Revenue</p>
-                        <p className="text-xs text-gray-500 flex items-center">
-                          <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                        <p className="text-sm font-semibold text-primary-700">Total Revenue</p>
+                        <p className="text-xs text-agriculture-soil-600 flex items-center">
+                          <span className="w-2 h-2 bg-primary-500 rounded-full mr-2"></span>
                           {reportPeriod === 'week' ? 'Last 7 days' : 'Last 30 days'}
                         </p>
                       </div>
                       <div className="relative">
-                        <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-emerald-600 rounded-2xl blur opacity-20"></div>
+                        <div className="absolute inset-0 bg-gradient-to-r from-primary-600 to-agriculture-crop-600 rounded-2xl blur opacity-20"></div>
                         <div className="relative bg-gradient-to-r from-green-600 to-emerald-600 p-4 rounded-2xl">
                           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
@@ -603,7 +696,7 @@ ${reportData.salesByDay.map(day =>
                 <button
                   type="button"
                   onClick={exportTransactions}
-                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium"
+                  className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium"
                 >
                   Export CSV
                 </button>
@@ -620,7 +713,7 @@ ${reportData.salesByDay.map(day =>
                   <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div className="bg-white p-6 rounded-lg shadow">
                       <h3 className="text-sm font-medium text-gray-500">Total Revenue</h3>
-                      <p className="text-3xl font-bold text-green-600">₹{financialReport.summary.totalRevenue.toFixed(2)}</p>
+                      <p className="text-3xl font-bold text-primary-600">Rs.{financialReport.summary.totalRevenue.toFixed(2)}</p>
                     </div>
                     <div className="bg-white p-6 rounded-lg shadow">
                       <h3 className="text-sm font-medium text-gray-500">Total Cost</h3>
@@ -628,7 +721,7 @@ ${reportData.salesByDay.map(day =>
                     </div>
                     <div className="bg-white p-6 rounded-lg shadow">
                       <h3 className="text-sm font-medium text-gray-500">Total Profit</h3>
-                      <p className="text-3xl font-bold text-blue-600">₹{financialReport.summary.totalProfit.toFixed(2)}</p>
+                      <p className="text-3xl font-bold text-agriculture-crop-600">Rs.{financialReport.summary.totalProfit.toFixed(2)}</p>
                     </div>
                     <div className="bg-white p-6 rounded-lg shadow">
                       <h3 className="text-sm font-medium text-gray-500">Transactions</h3>
